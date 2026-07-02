@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = [
   "/dashboard", "/workout", "/guided", "/library", "/ai-plan", "/food",
   "/nutrition", "/muscles", "/progress", "/health", "/tools", "/calendar",
-  "/profile", "/settings", "/setup",
+  "/body-measurements", "/profile", "/privacy", "/settings", "/setup",
 ];
 
 export async function middleware(request: NextRequest) {

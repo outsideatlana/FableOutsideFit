@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, Apple, BookOpen, Brain, Calendar, Dumbbell, Gauge, Heart,
-  MoreHorizontal, Ruler, Settings, TrendingUp, User, X, Zap,
+  MoreHorizontal, Ruler, Settings, Shield, TrendingUp, User, X, Zap,
 } from "lucide-react";
 import { C } from "@/components/ui";
 import { getProfile, type ProfileRow } from "@/lib/data";
@@ -24,6 +24,7 @@ const NAV = [
   { href: "/tools", label: "Tools", icon: Gauge },
   { href: "/calendar", label: "History", icon: Calendar },
   { href: "/profile", label: "Profile", icon: User },
+  { href: "/privacy", label: "Privacy", icon: Shield },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

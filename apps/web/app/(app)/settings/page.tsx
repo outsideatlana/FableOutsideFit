@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, Download, LogOut, Plus, Target, Trash2, User, Gauge, RefreshCw, Ruler } from "lucide-react";
+import { Bell, Download, LogOut, Plus, Target, Trash2, User, Gauge, RefreshCw, Ruler, Shield } from "lucide-react";
 import { Btn, Card, Notice, PageTitle, PillGroup, Select, Spinner, C } from "@/components/ui";
 import { getProfile, updateProfile, signOut, getUser, type ProfileRow } from "@/lib/data";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -175,6 +175,14 @@ export default function SettingsPage() {
             <div className="flex-1">
               <div className="text-sm font-semibold" style={{ color: C.ink }}>Body measurements</div>
               <div className="text-xs" style={{ color: C.mute }}>Tape measurements, body fat estimates, and trends</div>
+            </div>
+            <Target size={14} style={{ color: C.mute }} />
+          </Link>
+          <Link href="/privacy" className="flex items-center gap-3 border-t pt-3" style={{ borderColor: C.border }}>
+            <Shield size={16} style={{ color: C.mute }} />
+            <div className="flex-1">
+              <div className="text-sm font-semibold" style={{ color: C.ink }}>Privacy &amp; public profile</div>
+              <div className="text-xs" style={{ color: C.mute }}>Shared page, visibility toggles, and delete controls</div>
             </div>
             <Target size={14} style={{ color: C.mute }} />
           </Link>
