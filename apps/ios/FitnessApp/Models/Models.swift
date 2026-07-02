@@ -9,7 +9,47 @@ struct Profile: Codable, Identifiable {
   var heightCm: Double?
   var weightKg: Double?
   var fitnessGoal: String?
+  var fitnessGoals: [String]?
+  var primaryFitnessGoal: String?
   var fitnessLevel: String?
+}
+
+struct BodyMeasurement: Codable, Identifiable {
+  let id: UUID
+  var date: String
+  var unitSystem: String
+  var heightCm: Double?
+  var weightKg: Double?
+  var neckCm: Double?
+  var waistCm: Double?
+  var hipsCm: Double?
+  var notes: String?
+}
+
+struct BodyFatResult: Codable, Identifiable {
+  let id: UUID
+  var date: String
+  var formula: String
+  var bodyFatPct: Double?
+  var isPublic: Bool
+}
+
+struct PublicProfile: Codable, Identifiable {
+  let id: UUID
+  var slug: String
+  var displayName: String
+  var bio: String?
+  var isPublic: Bool
+  var showGoals: Bool
+  var showStrengthResults: Bool
+  var showBodyFatResult: Bool
+}
+
+struct StrengthResult: Codable, Identifiable {
+  let id: UUID
+  var resultType: String
+  var exerciseName: String?
+  var isPublic: Bool
 }
 
 struct Exercise: Codable, Identifiable, Hashable {
