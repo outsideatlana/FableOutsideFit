@@ -9,6 +9,7 @@ import { Btn, Card, Chip, MacroBar, Notice, PageTitle, Spinner, Disclaimer, C } 
 import { getProfile, type ProfileRow } from "@/lib/data";
 import type { FitnessProfile } from "@/lib/types";
 import { cmToFtIn, kgToLb } from "@/lib/calc";
+import { FITNESS_GOAL_OPTIONS } from "@/lib/profile-goals";
 
 export default function FitnessProfilePage() {
   const [profile, setProfile] = useState<ProfileRow | null>(null);
@@ -50,6 +51,8 @@ export default function FitnessProfilePage() {
   const imperial = (profile?.preferred_units ?? "imperial") === "imperial";
   const h = profile?.height_cm ? cmToFtIn(Number(profile.height_cm)) : null;
   const weightLbs = profile?.weight_kg ? Math.round(kgToLb(Number(profile.weight_kg))) : null;
+  const goals = profile?.fitness_goals?.length ? profile.fitness_goals : profile?.fitness_goal ? [profile.fitness_goal] : [];
+  const goalLabel = (goal: string) => FITNESS_GOAL_OPTIONS.find((g) => g.value === goal)?.label ?? goal.replace(/_/g, " ");
 
   const metrics = fp ? [
     { label: "BMI", value: fp.bmi?.toFixed(1) ?? "—", sub: fp.bmiCategory ?? "", color: C.green },
@@ -83,7 +86,9 @@ export default function FitnessProfilePage() {
           </div>
           <div className="flex gap-2 mt-1 flex-wrap">
             {profile?.fitness_level && <Chip label={profile.fitness_level} color={C.blue} />}
-            {profile?.fitness_goal && <Chip label={profile.fitness_goal.replace("_", " ")} color={C.purple} />}
+            {goals.map((goal) => (
+              <Chip key={goal} label={`${goalLabel(goal)}${goal === profile?.primary_fitness_goal ? " · primary" : ""}`} color={goal === profile?.primary_fitness_goal ? C.purple : C.cyan} />
+            ))}
           </div>
         </div>
         <Link href="/setup"><Btn small variant="outline">Edit</Btn></Link>

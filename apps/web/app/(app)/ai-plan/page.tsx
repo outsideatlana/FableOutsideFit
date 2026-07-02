@@ -43,7 +43,7 @@ export default function AiPlanPage() {
       if (p.age) setAge(String(p.age));
       if (p.gender) setGender(p.gender);
       if (p.weight_kg) setWeightLbs(String(Math.round(Number(p.weight_kg) * 2.20462)));
-      if (p.fitness_goal) setGoal(p.fitness_goal);
+      if (p.primary_fitness_goal ?? p.fitness_goal) setGoal(p.primary_fitness_goal ?? p.fitness_goal ?? "muscle_gain");
       if (p.fitness_level) setLevel(p.fitness_level);
     }).catch(() => {});
   }, []);

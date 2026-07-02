@@ -6,12 +6,19 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Btn, Card, Input, PageTitle, PillGroup, Select, C, Disclaimer } from "@/components/ui";
 import { getProfile, updateProfile } from "@/lib/data";
-import { GOALS } from "@/lib/types";
 import { lbToKg } from "@/lib/calc";
+import {
+  FITNESS_GOAL_OPTIONS,
+  MAX_GOALS_MESSAGE,
+  resolvePrimaryGoal,
+  toggleGoal,
+  validateDisplayName,
+} from "@/lib/profile-goals";
 
 export default function SetupPage() {
   const router = useRouter();
   const [units, setUnits] = useState<"imperial" | "metric">("imperial");
+  const [displayName, setDisplayName] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState<"male" | "female">("male");
   const [heightFt, setHeightFt] = useState("");
@@ -19,7 +26,8 @@ export default function SetupPage() {
   const [heightCm, setHeightCm] = useState("");
   const [weight, setWeight] = useState("");
   const [activity, setActivity] = useState("moderate");
-  const [goal, setGoal] = useState("general_fitness");
+  const [selectedGoals, setSelectedGoals] = useState<string[]>(["general_fitness"]);
+  const [primaryGoal, setPrimaryGoal] = useState("general_fitness");
   const [level, setLevel] = useState("beginner");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +35,13 @@ export default function SetupPage() {
   useEffect(() => {
     getProfile().then((p) => {
       if (!p) return;
+      if (p.display_name) setDisplayName(p.display_name);
       if (p.preferred_units) setUnits(p.preferred_units as "imperial" | "metric");
       if (p.age) setAge(String(p.age));
       if (p.gender) setGender(p.gender as "male" | "female");
-      if (p.fitness_goal) setGoal(p.fitness_goal);
+      const goals = p.fitness_goals?.length ? p.fitness_goals : p.fitness_goal ? [p.fitness_goal] : ["general_fitness"];
+      setSelectedGoals(goals);
+      setPrimaryGoal(resolvePrimaryGoal(goals, p.primary_fitness_goal) ?? "general_fitness");
       if (p.fitness_level) setLevel(p.fitness_level);
       if (p.activity_level) setActivity(p.activity_level);
     }).catch(() => {});
@@ -46,15 +57,28 @@ export default function SetupPage() {
       setError("Please fill in age, height, and weight.");
       return;
     }
+    const nameResult = validateDisplayName(displayName);
+    if (!nameResult.ok) {
+      setError(nameResult.error);
+      return;
+    }
+    const resolvedPrimary = resolvePrimaryGoal(selectedGoals, primaryGoal);
+    if (!resolvedPrimary) {
+      setError("Choose at least one fitness goal.");
+      return;
+    }
     setSaving(true);
     try {
       await updateProfile({
+        display_name: nameResult.value,
         age: Number(age),
         gender,
         height_cm: Math.round(height_cm * 10) / 10,
         weight_kg: Math.round(weight_kg * 10) / 10,
         activity_level: activity,
-        fitness_goal: goal,
+        fitness_goal: resolvedPrimary,
+        fitness_goals: selectedGoals,
+        primary_fitness_goal: resolvedPrimary,
         fitness_level: level,
         preferred_units: units,
         muscle_model_gender: gender,
@@ -79,6 +103,8 @@ export default function SetupPage() {
           options={[{ label: "Imperial (lbs, ft)", value: "imperial" }, { label: "Metric (kg, cm)", value: "metric" }]}
           value={units} onChange={setUnits}
         />
+        <Input label="Display Name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
+          placeholder="Alex Johnson" autoComplete="name" />
         <div className="grid grid-cols-2 gap-3">
           <Input label="Age" type="number" min={13} max={100} value={age} onChange={(e) => setAge(e.target.value)} />
           <Select label="Gender" value={gender} onChange={(e) => setGender(e.target.value as "male" | "female")}>
@@ -106,12 +132,39 @@ export default function SetupPage() {
           <option value="very_active">Very active (physical job + training)</option>
         </Select>
         <div>
-          <label className="text-xs uppercase tracking-widest block mb-2" style={{ color: C.mute }}>Goal</label>
-          <PillGroup color={C.purple}
-            options={GOALS.map((g) => ({ label: g.label, value: g.value }))}
-            value={goal} onChange={setGoal}
-          />
+          <label className="text-xs uppercase tracking-widest block mb-2" style={{ color: C.mute }}>Goals (choose up to 4)</label>
+          <div className="flex flex-wrap gap-2">
+            {FITNESS_GOAL_OPTIONS.map((g) => {
+              const active = selectedGoals.includes(g.value);
+              return (
+                <button key={g.value} type="button" onClick={() => {
+                  const next = toggleGoal(selectedGoals, g.value);
+                  if (next.error) setError(MAX_GOALS_MESSAGE);
+                  else setError(null);
+                  setSelectedGoals(next.goals);
+                  setPrimaryGoal(resolvePrimaryGoal(next.goals, primaryGoal) ?? "");
+                }} className="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
+                  style={{
+                    background: active ? C.purple + "25" : "rgba(255,255,255,0.05)",
+                    color: active ? C.purple : C.mute,
+                    border: `1px solid ${active ? C.purple + "55" : C.border}`,
+                  }}>
+                  {g.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
+        <Select label="Primary goal" value={primaryGoal} onChange={(e) => setPrimaryGoal(e.target.value)}>
+          {selectedGoals.map((g) => (
+            <option key={g} value={g}>{FITNESS_GOAL_OPTIONS.find((x) => x.value === g)?.label ?? g}</option>
+          ))}
+        </Select>
+        {selectedGoals.length > 0 && (
+          <div className="text-xs" style={{ color: C.mute }}>
+            AI plans use your primary goal. Coaching can consider all selected goals.
+          </div>
+        )}
         <div>
           <label className="text-xs uppercase tracking-widest block mb-2" style={{ color: C.mute }}>Fitness level</label>
           <PillGroup

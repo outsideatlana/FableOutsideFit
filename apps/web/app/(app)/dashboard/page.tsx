@@ -12,6 +12,7 @@ import {
 } from "@/lib/data";
 import { prettyDate, todayStr } from "@/lib/dates";
 import { caloriesBurned, estimateRepDuration, macroSplit, targetCalories, tdee, bmrMifflin, waterTargetMl } from "@/lib/calc";
+import { FITNESS_GOAL_OPTIONS } from "@/lib/profile-goals";
 
 interface Targets {
   calories: number;
@@ -48,9 +49,10 @@ export default function DashboardPage() {
     setStreak(computeStreak(recent.workouts as { date: string; status: string }[]));
 
     if (p?.weight_kg && p.height_cm && p.age) {
+      const primaryGoal = p.primary_fitness_goal ?? p.fitness_goal ?? "general_fitness";
       const bmr = bmrMifflin(Number(p.weight_kg), Number(p.height_cm), p.age, p.gender ?? "male");
-      const t = targetCalories(tdee(bmr, p.activity_level ?? "moderate"), p.fitness_goal ?? "general_fitness");
-      const macros = macroSplit(t, Number(p.weight_kg), p.fitness_goal ?? "general_fitness");
+      const t = targetCalories(tdee(bmr, p.activity_level ?? "moderate"), primaryGoal);
+      const macros = macroSplit(t, Number(p.weight_kg), primaryGoal);
       setTargets({
         calories: Math.round(t),
         protein: macros.protein_g,
@@ -97,6 +99,8 @@ export default function DashboardPage() {
   const waterOz = Math.round(waterMl / 29.5735);
   const waterGoalOz = Math.round(t.waterMl / 29.5735);
   const needsProfile = !profile?.weight_kg || !profile?.height_cm || !profile?.age;
+  const selectedGoals = profile?.fitness_goals?.length ? profile.fitness_goals : profile?.fitness_goal ? [profile.fitness_goal] : [];
+  const goalLabel = (goal: string) => FITNESS_GOAL_OPTIONS.find((g) => g.value === goal)?.label ?? goal.replace(/_/g, " ");
 
   return (
     <div className="space-y-6">
@@ -123,6 +127,15 @@ export default function DashboardPage() {
             </span>
             <Btn small onClick={() => router.push("/setup")}>Complete profile</Btn>
           </div>
+        </Card>
+      )}
+
+      {!needsProfile && selectedGoals.length > 0 && (
+        <Card className="flex items-center gap-3 flex-wrap">
+          <span className="text-xs uppercase tracking-widest" style={{ color: C.mute }}>Goals</span>
+          {selectedGoals.map((goal) => (
+            <Chip key={goal} label={`${goalLabel(goal)}${goal === profile?.primary_fitness_goal ? " · primary" : ""}`} color={goal === profile?.primary_fitness_goal ? C.purple : C.cyan} />
+          ))}
         </Card>
       )}
 

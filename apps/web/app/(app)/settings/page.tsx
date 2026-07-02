@@ -148,6 +148,7 @@ export default function SettingsPage() {
   };
 
   if (loading) return <Spinner label="Loading settings..." />;
+  const goalCount = (profile?.fitness_goals?.length ?? 0) || (profile?.fitness_goal ? 1 : 0);
 
   return (
     <div className="max-w-lg mx-auto space-y-6">
@@ -163,7 +164,7 @@ export default function SettingsPage() {
             <div className="flex-1">
               <div className="text-sm font-semibold" style={{ color: C.ink }}>Profile &amp; goals</div>
               <div className="text-xs" style={{ color: C.mute }}>
-                {profile?.display_name} · {profile?.email}
+                {profile?.display_name ?? "Athlete"} · {goalCount} {goalCount === 1 ? "goal" : "goals"}
               </div>
             </div>
             <Target size={14} style={{ color: C.mute }} />
