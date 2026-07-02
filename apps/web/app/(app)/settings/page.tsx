@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, Download, LogOut, Plus, Target, Trash2, User, Gauge, RefreshCw } from "lucide-react";
+import { Bell, Download, LogOut, Plus, Target, Trash2, User, Gauge, RefreshCw, Ruler } from "lucide-react";
 import { Btn, Card, Notice, PageTitle, PillGroup, Select, Spinner, C } from "@/components/ui";
 import { getProfile, updateProfile, signOut, getUser, type ProfileRow } from "@/lib/data";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -97,7 +97,7 @@ export default function SettingsPage() {
     const supa = supabaseBrowser();
     const tables = ["profiles", "exercises", "routines", "routine_exercises", "daily_goals",
       "workout_logs", "set_logs", "food_items", "meal_logs", "recipes", "health_logs",
-      "fitness_profile_results", "ai_workout_plans", "reminders"];
+      "body_measurements", "body_fat_results", "fitness_profile_results", "ai_workout_plans", "reminders"];
     const dump: Record<string, unknown> = { exportedAt: new Date().toISOString() };
     for (const t of tables) {
       const { data } = await supa.from(t).select("*");
@@ -127,7 +127,8 @@ export default function SettingsPage() {
     const supa = supabaseBrowser();
     // dependency order: children before parents
     for (const t of ["set_logs", "workout_logs", "routine_exercises", "daily_goals", "meal_logs",
-      "recipes", "food_items", "health_logs", "fitness_profile_results", "ai_workout_plans",
+      "recipes", "food_items", "health_logs", "body_fat_results", "body_measurements",
+      "fitness_profile_results", "ai_workout_plans",
       "reminders", "routines", "exercises"]) {
       await supa.from(t).delete().gte("created_at", "1970-01-01");
     }
@@ -166,6 +167,14 @@ export default function SettingsPage() {
               <div className="text-xs" style={{ color: C.mute }}>
                 {profile?.display_name ?? "Athlete"} · {goalCount} {goalCount === 1 ? "goal" : "goals"}
               </div>
+            </div>
+            <Target size={14} style={{ color: C.mute }} />
+          </Link>
+          <Link href="/body-measurements" className="flex items-center gap-3 border-t pt-3" style={{ borderColor: C.border }}>
+            <Ruler size={16} style={{ color: C.mute }} />
+            <div className="flex-1">
+              <div className="text-sm font-semibold" style={{ color: C.ink }}>Body measurements</div>
+              <div className="text-xs" style={{ color: C.mute }}>Tape measurements, body fat estimates, and trends</div>
             </div>
             <Target size={14} style={{ color: C.mute }} />
           </Link>

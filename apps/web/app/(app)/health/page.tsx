@@ -4,7 +4,8 @@
 // soreness sliders, and notes — upserted per (user, date).
 
 import { useEffect, useState } from "react";
-import { Droplets, Footprints, Heart, Moon, Save, User } from "lucide-react";
+import Link from "next/link";
+import { Droplets, Footprints, Heart, Moon, Ruler, Save, User } from "lucide-react";
 import { Btn, Card, PageTitle, Spinner, Notice, C } from "@/components/ui";
 import { getHealthLog, getProfile, upsertHealthLog } from "@/lib/data";
 import { prettyDate, todayStr } from "@/lib/dates";
@@ -86,6 +87,18 @@ export default function HealthPage() {
     <div className="max-w-lg mx-auto space-y-5">
       <PageTitle>Health Log</PageTitle>
       <div className="text-xs" style={{ color: C.mute }}>{prettyDate()}</div>
+
+      <Link href="/body-measurements">
+        <Card className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: C.cyan + "20" }}>
+            <Ruler size={16} style={{ color: C.cyan }} />
+          </div>
+          <div>
+            <div className="text-sm font-semibold" style={{ color: C.ink }}>Body measurements</div>
+            <div className="text-xs" style={{ color: C.mute }}>Tape measurements, body fat estimate, and trends</div>
+          </div>
+        </Card>
+      </Link>
 
       {soreness >= 4 && (
         <Notice tone="warn">

@@ -91,7 +91,10 @@ export default function FitnessProfilePage() {
             ))}
           </div>
         </div>
-        <Link href="/setup"><Btn small variant="outline">Edit</Btn></Link>
+        <div className="flex gap-2">
+          <Link href="/body-measurements"><Btn small variant="outline">Measurements</Btn></Link>
+          <Link href="/setup"><Btn small variant="outline">Edit</Btn></Link>
+        </div>
       </Card>
 
       {error && <Notice tone="warn">{error}</Notice>}
