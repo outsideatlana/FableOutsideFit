@@ -1,0 +1,26 @@
+name: FitCommand
+options:
+  bundleIdPrefix: com.fitcommand
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.24.0
+targets:
+  FitCommand:
+    type: application
+    platform: iOS
+    sources:
+      - FitnessApp
+    resources:
+      - FitnessApp/Config.example.plist
+      - path: FitnessApp/Config.plist
+        optional: true
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.fitcommand.app
+      INFOPLIST_FILE: FitnessApp/Info.plist
+      SWIFT_VERSION: 5.9
+    dependencies:
+      - package: Supabase
+        product: Supabase
