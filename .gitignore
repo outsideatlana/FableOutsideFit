@@ -1,0 +1,26 @@
+# env / secrets
+.env
+.env.local
+.env.*.local
+apps/ios/FitnessApp/Config.plist
+
+# deps
+node_modules/
+
+# next.js
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+
+# builds
+dist/
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# misc
+.DS_Store
+*.log
+.vercel
+.claude/settings.local.json
