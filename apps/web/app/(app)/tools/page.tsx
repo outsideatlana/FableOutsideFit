@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { Gauge, Heart, Timer, Trophy } from "lucide-react";
 import { Btn, Card, Bar, Input, PageTitle, PillGroup, Select, Disclaimer, C } from "@/components/ui";
+import { saveStrengthResult } from "@/lib/data";
 
 export default function ToolsPage() {
   return (
@@ -20,6 +21,47 @@ export default function ToolsPage() {
         All values are estimates for training guidance, not medical advice. Consult a qualified professional
         before attempting maximal lifts or intense exercise.
       </Disclaimer>
+    </div>
+  );
+}
+
+function SaveResultButton({ resultType, exerciseName, inputData, resultData }: {
+  resultType: "one_rep_max" | "strength_score" | "heart_rate_zones" | "pace";
+  exerciseName?: string;
+  inputData: Record<string, unknown>;
+  resultData: Record<string, unknown>;
+}) {
+  const [isPublic, setIsPublic] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    setMessage(null);
+    try {
+      await saveStrengthResult({
+        result_type: resultType,
+        exercise_name: exerciseName ?? null,
+        input_data: inputData,
+        result_data: resultData,
+        is_public: isPublic,
+      });
+      setMessage("Result saved.");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not save result.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3 flex-wrap border-t pt-3" style={{ borderColor: C.border }}>
+      <label className="flex items-center gap-2 text-xs" style={{ color: C.mute }}>
+        <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+        Show on public profile
+      </label>
+      <Btn small onClick={save} disabled={saving}>{saving ? "Saving..." : "Save Result"}</Btn>
+      {message && <span className="text-xs" style={{ color: message.includes("saved") ? C.green : C.amber }}>{message}</span>}
     </div>
   );
 }
@@ -82,6 +124,12 @@ function OneRepMax() {
               </div>
             ))}
           </div>
+          <SaveResultButton
+            resultType="one_rep_max"
+            exerciseName="One-rep max"
+            inputData={{ weight_lbs: Number(weight), reps: Number(reps) }}
+            resultData={result as unknown as Record<string, unknown>}
+          />
         </>
       )}
     </Card>
@@ -126,20 +174,28 @@ function StrengthScore() {
       </div>
       <Btn onClick={run}>Calculate</Btn>
       {result && (
-        <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="p-3 rounded-xl" style={{ background: C.amber + "12", border: `1px solid ${C.amber}30` }}>
-            <div className="text-2xl font-black" style={{ color: C.amber }}>{result.wilks}</div>
-            <div className="text-xs" style={{ color: C.mute }}>Wilks</div>
+        <>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 rounded-xl" style={{ background: C.amber + "12", border: `1px solid ${C.amber}30` }}>
+              <div className="text-2xl font-black" style={{ color: C.amber }}>{result.wilks}</div>
+              <div className="text-xs" style={{ color: C.mute }}>Wilks</div>
+            </div>
+            <div className="p-3 rounded-xl" style={{ background: C.purple + "12", border: `1px solid ${C.purple}30` }}>
+              <div className="text-2xl font-black" style={{ color: C.purple }}>{result.dots}</div>
+              <div className="text-xs" style={{ color: C.mute }}>DOTS</div>
+            </div>
+            <div className="p-3 rounded-xl" style={{ background: C.green + "12", border: `1px solid ${C.green}30` }}>
+              <div className="text-2xl font-black" style={{ color: C.green }}>{result.level}</div>
+              <div className="text-xs" style={{ color: C.mute }}>Level</div>
+            </div>
           </div>
-          <div className="p-3 rounded-xl" style={{ background: C.purple + "12", border: `1px solid ${C.purple}30` }}>
-            <div className="text-2xl font-black" style={{ color: C.purple }}>{result.dots}</div>
-            <div className="text-xs" style={{ color: C.mute }}>DOTS</div>
-          </div>
-          <div className="p-3 rounded-xl" style={{ background: C.green + "12", border: `1px solid ${C.green}30` }}>
-            <div className="text-2xl font-black" style={{ color: C.green }}>{result.level}</div>
-            <div className="text-xs" style={{ color: C.mute }}>Level</div>
-          </div>
-        </div>
+          <SaveResultButton
+            resultType="strength_score"
+            exerciseName="Strength score"
+            inputData={{ body_weight_lbs: Number(bodyWeight), gender, squat_lbs: Number(squat) || null, bench_lbs: Number(bench) || null, deadlift_lbs: Number(deadlift) || null }}
+            resultData={result as unknown as Record<string, unknown>}
+          />
+        </>
       )}
     </Card>
   );
@@ -185,6 +241,14 @@ function HrZones() {
           </div>
         </div>
       ))}
+      {zones && (
+        <SaveResultButton
+          resultType="heart_rate_zones"
+          exerciseName="Heart rate zones"
+          inputData={{ age: Number(age), resting_hr: Number(restingHr) || null }}
+          resultData={zones as unknown as Record<string, unknown>}
+        />
+      )}
     </Card>
   );
 }
@@ -236,6 +300,12 @@ function Pace() {
               </div>
             ))}
           </div>
+          <SaveResultButton
+            resultType="pace"
+            exerciseName={`${distance} ${unit}`}
+            inputData={{ distance: Number(distance), time_minutes: Number(time), unit }}
+            resultData={result as unknown as Record<string, unknown>}
+          />
         </>
       )}
     </Card>
