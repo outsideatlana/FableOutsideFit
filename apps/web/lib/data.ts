@@ -18,6 +18,8 @@ export interface ProfileRow {
   weight_kg: number | null;
   activity_level: string | null;
   fitness_goal: string | null;
+  fitness_goals: string[] | null;
+  primary_fitness_goal: string | null;
   fitness_level: string | null;
   preferred_units: string | null;
   muscle_model_gender: string | null;
@@ -99,6 +101,80 @@ export interface RecentHealthRow {
   sleep_hours: number | string | null;
   steps: number | string | null;
   resting_heart_rate: number | string | null;
+}
+
+export interface BodyMeasurementRow {
+  id: string;
+  user_id: string;
+  date: string;
+  unit_system: "metric" | "imperial";
+  height_cm: number | null;
+  weight_kg: number | null;
+  neck_cm: number | null;
+  waist_cm: number | null;
+  hips_cm: number | null;
+  chest_cm: number | null;
+  shoulders_cm: number | null;
+  left_bicep_cm: number | null;
+  right_bicep_cm: number | null;
+  left_forearm_cm: number | null;
+  right_forearm_cm: number | null;
+  abdomen_cm: number | null;
+  left_thigh_cm: number | null;
+  right_thigh_cm: number | null;
+  left_calf_cm: number | null;
+  right_calf_cm: number | null;
+  wrist_cm: number | null;
+  ankle_cm: number | null;
+  notes: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BodyFatResultRow {
+  id: string;
+  user_id: string;
+  body_measurement_id: string | null;
+  date: string;
+  formula: string;
+  body_fat_pct: number | null;
+  input_data: Record<string, unknown>;
+  result_data: Record<string, unknown>;
+  is_public: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PublicProfileRow {
+  id: string;
+  user_id: string;
+  slug: string;
+  display_name: string;
+  bio: string | null;
+  avatar_url: string | null;
+  is_public: boolean;
+  show_goals: boolean;
+  show_streak: boolean;
+  show_total_workouts: boolean;
+  show_total_reps: boolean;
+  show_distance: boolean;
+  show_strength_results: boolean;
+  show_body_fat_result: boolean;
+  show_achievements: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface StrengthResultRow {
+  id: string;
+  user_id: string;
+  result_type: "one_rep_max" | "strength_score" | "heart_rate_zones" | "pace";
+  exercise_name: string | null;
+  input_data: Record<string, unknown>;
+  result_data: Record<string, unknown>;
+  is_public: boolean;
+  created_at: string;
+  updated_at?: string;
 }
 
 export async function getUser() {
@@ -333,6 +409,116 @@ export async function upsertHealthLog(date: string, patch: Record<string, unknow
   const { error } = await supabaseBrowser()
     .from("health_logs")
     .upsert({ user_id: user.id, date, ...patch }, { onConflict: "user_id,date" });
+  if (error) throw error;
+}
+
+export async function getBodyMeasurements(): Promise<BodyMeasurementRow[]> {
+  const { data } = await supabaseBrowser()
+    .from("body_measurements")
+    .select("*")
+    .order("date", { ascending: false });
+  return (data ?? []) as BodyMeasurementRow[];
+}
+
+export async function saveBodyMeasurement(input: Partial<BodyMeasurementRow>): Promise<BodyMeasurementRow> {
+  const user = await getUser();
+  if (!user) throw new Error("Not signed in");
+  const payload = { ...input, user_id: user.id };
+  const query = input.id
+    ? supabaseBrowser().from("body_measurements").update(payload).eq("id", input.id)
+    : supabaseBrowser().from("body_measurements").insert(payload);
+  const { data, error } = await query.select("*").single();
+  if (error) throw error;
+  return data as BodyMeasurementRow;
+}
+
+export async function deleteBodyMeasurement(id: string) {
+  const { error } = await supabaseBrowser().from("body_measurements").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getBodyFatResults(): Promise<BodyFatResultRow[]> {
+  const { data } = await supabaseBrowser()
+    .from("body_fat_results")
+    .select("*")
+    .order("date", { ascending: false });
+  return (data ?? []) as BodyFatResultRow[];
+}
+
+export async function saveBodyFatResult(input: Partial<BodyFatResultRow>): Promise<BodyFatResultRow> {
+  const user = await getUser();
+  if (!user) throw new Error("Not signed in");
+  const { data, error } = await supabaseBrowser()
+    .from("body_fat_results")
+    .insert({ ...input, user_id: user.id, is_public: input.is_public ?? false })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as BodyFatResultRow;
+}
+
+export async function deleteBodyFatResult(id: string) {
+  const { error } = await supabaseBrowser().from("body_fat_results").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getOwnPublicProfile(): Promise<PublicProfileRow | null> {
+  const user = await getUser();
+  if (!user) return null;
+  const { data } = await supabaseBrowser()
+    .from("public_profiles")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  return data as PublicProfileRow | null;
+}
+
+export async function upsertPublicProfile(input: Partial<PublicProfileRow>): Promise<PublicProfileRow> {
+  const user = await getUser();
+  if (!user) throw new Error("Not signed in");
+  const { data, error } = await supabaseBrowser()
+    .from("public_profiles")
+    .upsert({ ...input, user_id: user.id }, { onConflict: "user_id" })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as PublicProfileRow;
+}
+
+export async function deleteOwnPublicProfile() {
+  const user = await getUser();
+  if (!user) throw new Error("Not signed in");
+  const { error } = await supabaseBrowser().from("public_profiles").delete().eq("user_id", user.id);
+  if (error) throw error;
+}
+
+export async function getStrengthResults(): Promise<StrengthResultRow[]> {
+  const { data } = await supabaseBrowser()
+    .from("strength_results")
+    .select("*")
+    .order("created_at", { ascending: false });
+  return (data ?? []) as StrengthResultRow[];
+}
+
+export async function saveStrengthResult(input: Omit<Partial<StrengthResultRow>, "user_id">): Promise<StrengthResultRow> {
+  const user = await getUser();
+  if (!user) throw new Error("Not signed in");
+  const { data, error } = await supabaseBrowser()
+    .from("strength_results")
+    .insert({ ...input, user_id: user.id, is_public: input.is_public ?? false })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as StrengthResultRow;
+}
+
+export async function updateStrengthResult(id: string, patch: Partial<StrengthResultRow>) {
+  const { error } = await supabaseBrowser().from("strength_results").update(patch).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteStrengthResult(id: string) {
+  const { error } = await supabaseBrowser().from("strength_results").delete().eq("id", id);
   if (error) throw error;
 }
 
