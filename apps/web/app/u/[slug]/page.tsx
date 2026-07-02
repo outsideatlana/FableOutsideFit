@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { formatStrengthResultType, primaryStrengthResultValue } from "@/lib/strength-results";
 
 export const dynamic = "force-dynamic";
 
@@ -47,17 +48,6 @@ interface BodyFatResult {
   date: string;
   formula: string;
   body_fat_pct: number | string | null;
-}
-
-function formatResultType(type: string) {
-  return type.replace(/_/g, " ");
-}
-
-function formatValue(value: unknown) {
-  if (value == null) return null;
-  if (typeof value === "number") return Math.round(value * 10) / 10;
-  if (typeof value === "string") return value;
-  return null;
 }
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -149,16 +139,12 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <h2 className="font-bold mb-3">Public strength results</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {strengthResults.map((row) => {
-                const value = formatValue(row.result_data.average)
-                  ?? formatValue(row.result_data.wilks)
-                  ?? formatValue(row.result_data.dots)
-                  ?? formatValue(row.result_data.paceFormatted)
-                  ?? "Saved";
+                const value = primaryStrengthResultValue(row.result_data);
                 return (
                   <div key={row.id} className="rounded-lg p-4" style={{ background: C.card2 }}>
-                    <div className="text-sm font-semibold capitalize" style={{ color: C.ink }}>{formatResultType(row.result_type)}</div>
+                    <div className="text-sm font-semibold" style={{ color: C.ink }}>{formatStrengthResultType(row.result_type)}</div>
                     {row.exercise_name && <div className="text-xs" style={{ color: C.mute }}>{row.exercise_name}</div>}
-                    <div className="text-2xl font-black mt-2" style={{ color: C.green }}>{String(value)}</div>
+                    <div className="text-2xl font-black mt-2" style={{ color: C.green }}>{value}</div>
                   </div>
                 );
               })}

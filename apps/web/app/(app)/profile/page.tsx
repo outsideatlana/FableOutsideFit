@@ -5,11 +5,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
 import { Btn, Card, Chip, MacroBar, Notice, PageTitle, Spinner, Disclaimer, C } from "@/components/ui";
-import { getProfile, type ProfileRow } from "@/lib/data";
+import { deleteStrengthResult, getProfile, getStrengthResults, type ProfileRow, type StrengthResultRow } from "@/lib/data";
 import type { FitnessProfile } from "@/lib/types";
 import { cmToFtIn, kgToLb } from "@/lib/calc";
 import { FITNESS_GOAL_OPTIONS } from "@/lib/profile-goals";
+import { formatStrengthResultType, primaryStrengthResultValue } from "@/lib/strength-results";
 
 export default function FitnessProfilePage() {
   const [profile, setProfile] = useState<ProfileRow | null>(null);
@@ -17,11 +19,13 @@ export default function FitnessProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [needsProfile, setNeedsProfile] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [strengthResults, setStrengthResults] = useState<StrengthResultRow[]>([]);
 
   useEffect(() => {
     void (async () => {
-      const p = await getProfile();
+      const [p, savedStrength] = await Promise.all([getProfile(), getStrengthResults()]);
       setProfile(p);
+      setStrengthResults(savedStrength);
       try {
         const res = await fetch("/api/fitness/profile");
         const json = await res.json();
@@ -35,6 +39,12 @@ export default function FitnessProfilePage() {
       }
     })();
   }, []);
+
+  const removeStrengthResult = async (id: string) => {
+    if (!confirm("Delete this saved strength result?")) return;
+    await deleteStrengthResult(id);
+    setStrengthResults((current) => current.filter((row) => row.id !== id));
+  };
 
   if (loading) return <Spinner label="Calculating your metrics..." />;
 
@@ -160,6 +170,35 @@ export default function FitnessProfilePage() {
               ))}
             </Card>
           )}
+
+          <Card>
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <div className="font-bold" style={{ color: C.ink }}>Saved strength results</div>
+              <Link href="/tools"><Btn small variant="outline">Open tools</Btn></Link>
+            </div>
+            {strengthResults.length === 0 ? (
+              <div className="text-sm" style={{ color: C.mute }}>Save calculator results from Strength Tools to keep them here.</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {strengthResults.slice(0, 8).map((row) => (
+                  <div key={row.id} className="rounded-lg p-3 flex gap-3" style={{ background: C.card2, border: `1px solid ${C.border}` }}>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold" style={{ color: C.ink }}>{formatStrengthResultType(row.result_type)}</div>
+                      <div className="text-xs" style={{ color: C.mute }}>
+                        {row.exercise_name ?? "Training result"} - {row.is_public ? "public" : "private"}
+                      </div>
+                      <div className="text-xl font-black mt-1" style={{ color: row.is_public ? C.green : C.blue }}>
+                        {primaryStrengthResultValue(row.result_data)}
+                      </div>
+                    </div>
+                    <button type="button" aria-label="Delete strength result" onClick={() => removeStrengthResult(row.id)}>
+                      <Trash2 size={15} style={{ color: C.mute }} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
         </>
       )}
 
