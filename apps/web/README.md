@@ -10,12 +10,12 @@ Recommended Vercel project settings:
 | --- | --- |
 | Framework Preset | Next.js |
 | Root Directory | `apps/web` |
-| Install Command | `npm ci` |
+| Install Command | `npm install` |
 | Build Command | `npm run build` |
-| Output Directory | Vercel default for Next.js |
+| Output Directory | Blank/default. Do not set `public`. |
 | Node.js Version | `22.x` |
 
-The project includes `vercel.json` for the `apps/web` root-directory setup. If you import the repository from Vercel, choose `apps/web` as the project root.
+The project includes `vercel.json` for the `apps/web` root-directory setup. If you import the repository from Vercel, choose `apps/web` as the project root. Do not configure an output directory for this Next.js app; Vercel's Next.js preset handles the build output automatically.
 
 ## Environment Variables
 
@@ -56,7 +56,7 @@ Do not put server-side keys in `NEXT_PUBLIC_*` variables.
 From `apps/web`:
 
 ```powershell
-npm ci
+npm install
 npm run test
 npm run build
 ```
