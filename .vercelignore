@@ -1,5 +1,5 @@
-apps/ios
-docs
-supabase
-.claude
+/apps/ios
+/docs
+/supabase
+/.claude
 *.log
