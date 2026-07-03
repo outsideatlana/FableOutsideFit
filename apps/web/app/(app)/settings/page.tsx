@@ -220,7 +220,7 @@ export default function SettingsPage() {
               </div>
               <button onClick={() => toggleReminder(r)}
                 className="px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer"
-                style={{ background: r.enabled ? C.green + "20" : "rgba(255,255,255,0.06)", color: r.enabled ? C.green : C.mute }}>
+                style={{ background: r.enabled ? C.green + "14" : "#F1F4F6", color: r.enabled ? C.green : C.mute }}>
                 {r.enabled ? "On" : "Off"}
               </button>
               <button onClick={() => deleteReminder(r.id)} className="cursor-pointer">

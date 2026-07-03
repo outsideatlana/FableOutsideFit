@@ -6,17 +6,17 @@ import { formatStrengthResultType, primaryStrengthResultValue } from "@/lib/stre
 export const dynamic = "force-dynamic";
 
 const C = {
-  blue: "#3b82f6",
-  cyan: "#22d3ee",
-  green: "#22c55e",
-  purple: "#a855f7",
-  amber: "#f59e0b",
-  card: "#13131a",
-  card2: "#1a1a24",
-  border: "rgba(255,255,255,0.07)",
-  ink: "#f0f0f5",
-  ink2: "#c0c0d0",
-  mute: "#6b6b80",
+  blue: "#2563EB",
+  cyan: "#14B8A6",
+  green: "#22C55E",
+  purple: "#8B5CF6",
+  amber: "#F59E0B",
+  card: "#FFFFFF",
+  card2: "#F1F4F6",
+  border: "#E4E7EB",
+  ink: "#111827",
+  ink2: "#4B5563",
+  mute: "#6B7280",
 };
 
 interface PublicProfile {
@@ -91,9 +91,9 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const bodyFatResults = (bodyFatRows ?? []) as BodyFatResult[];
 
   return (
-    <main className="min-h-screen px-5 py-8" style={{ background: "#0a0a0f", color: C.ink }}>
+    <main className="min-h-screen px-5 py-8" style={{ background: "#F7F8FA", color: C.ink }}>
       <div className="max-w-3xl mx-auto space-y-6">
-        <Link href="/" className="text-xs font-semibold" style={{ color: C.cyan }}>FitCommand</Link>
+        <Link href="/" className="text-xs font-semibold" style={{ color: C.blue }}>FitCommand</Link>
 
         <section className="rounded-xl border p-6" style={{ background: C.card, borderColor: C.border }}>
           <div className="w-16 h-16 rounded-full flex items-center justify-center text-3xl font-black mb-4"

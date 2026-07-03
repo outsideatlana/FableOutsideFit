@@ -144,7 +144,7 @@ export default function ProgressPage() {
         <ResponsiveContainer width="100%" height={120}>
           <BarChart data={days} barSize={8}>
             <XAxis dataKey="day" tick={{ fill: C.mute, fontSize: 10 }} axisLine={false} tickLine={false} interval={4} />
-            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(16,24,40,0.04)" }} />
             <RBar dataKey="reps" fill={C.purple} radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
@@ -155,7 +155,7 @@ export default function ProgressPage() {
         <ResponsiveContainer width="100%" height={150}>
           <BarChart data={days} barSize={6} barGap={1}>
             <XAxis dataKey="day" tick={{ fill: C.mute, fontSize: 10 }} axisLine={false} tickLine={false} interval={4} />
-            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(16,24,40,0.04)" }} />
             <RBar dataKey="eat" name="Eaten" fill={C.orange} radius={[3, 3, 0, 0]} />
             <RBar dataKey="burn" name="Burned" fill={C.green} radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -168,7 +168,7 @@ export default function ProgressPage() {
           <ResponsiveContainer width="100%" height={110}>
             <BarChart data={days} barSize={8}>
               <XAxis dataKey="day" tick={{ fill: C.mute, fontSize: 10 }} axisLine={false} tickLine={false} interval={6} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(16,24,40,0.04)" }} />
               <RBar dataKey="protein" fill={C.blue} radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -178,7 +178,7 @@ export default function ProgressPage() {
           <ResponsiveContainer width="100%" height={110}>
             <BarChart data={days} barSize={8}>
               <XAxis dataKey="day" tick={{ fill: C.mute, fontSize: 10 }} axisLine={false} tickLine={false} interval={6} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(16,24,40,0.04)" }} />
               <RBar dataKey="distance" fill={C.cyan} radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -192,7 +192,7 @@ export default function ProgressPage() {
             <div key={i} title={`${d.day}: ${d.completed} completed`}
               className="w-5 h-5 rounded"
               style={{
-                background: d.completed === 0 ? "rgba(255,255,255,0.06)"
+                background: d.completed === 0 ? "#F1F4F6"
                   : d.completed === 1 ? C.green + "40"
                   : d.completed === 2 ? C.green + "80" : C.green,
               }} />

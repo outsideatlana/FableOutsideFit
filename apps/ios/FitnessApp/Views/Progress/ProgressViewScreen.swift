@@ -12,6 +12,8 @@ struct ProgressViewScreen: View {
         Section("Reps") {
           Chart(sample, id: \.0) { point in
             BarMark(x: .value("Day", point.0), y: .value("Reps", point.1))
+              .foregroundStyle(FCTheme.purple)
+              .cornerRadius(3)
           }
           .frame(height: 180)
         }

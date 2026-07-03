@@ -27,6 +27,7 @@ struct RootView: View {
         MainTabView()
       }
     }
-    .preferredColorScheme(.dark)
+    .preferredColorScheme(.light)
+    .tint(FCTheme.accent)
   }
 }

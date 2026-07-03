@@ -42,17 +42,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <div className="flex h-dvh overflow-hidden" style={{ background: "#0a0a0f" }}>
+    <div className="flex h-dvh overflow-hidden" style={{ background: "#F7F8FA" }}>
       {/* Desktop sidebar */}
       <aside className="hidden md:flex flex-col w-52 shrink-0 h-full overflow-y-auto"
-        style={{ background: "#0d0d14", borderRight: `1px solid ${C.border}` }}>
+        style={{ background: "#FFFFFF", borderRight: `1px solid ${C.border}` }}>
         <div className="px-5 py-5 border-b" style={{ borderColor: C.border }}>
           <Link href="/dashboard" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center"
               style={{ background: `linear-gradient(135deg, ${C.blue}, ${C.cyan})` }}>
               <Zap size={16} color="#fff" />
             </div>
-            <span className="font-black text-base" style={{ color: C.ink, letterSpacing: "-0.02em" }}>FitCommand</span>
+            <span className="font-extrabold text-base" style={{ color: C.ink, letterSpacing: "-0.01em" }}>FitCommand</span>
           </Link>
         </div>
         <nav className="flex-1 py-3">
@@ -60,9 +60,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Link key={item.href} href={item.href}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-all"
               style={{
-                background: active(item.href) ? C.blue + "15" : "transparent",
+                background: active(item.href) ? "#EFF6FF" : "transparent",
                 color: active(item.href) ? C.blue : C.mute,
-                borderLeft: active(item.href) ? `2px solid ${C.blue}` : "2px solid transparent",
+                borderLeft: active(item.href) ? `3px solid ${C.blue}` : "3px solid transparent",
               }}>
               <item.icon size={16} />
               {item.label}
@@ -87,13 +87,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile top bar */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-3"
-        style={{ background: "rgba(10,10,15,0.95)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${C.border}` }}>
+        style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${C.border}` }}>
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-md flex items-center justify-center"
             style={{ background: `linear-gradient(135deg, ${C.blue}, ${C.cyan})` }}>
             <Zap size={12} color="#fff" />
           </div>
-          <span className="font-black text-sm" style={{ color: C.ink }}>FitCommand</span>
+          <span className="font-extrabold text-sm" style={{ color: C.ink }}>FitCommand</span>
         </Link>
         <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
           {menuOpen ? <X size={20} color={C.ink} /> : <MoreHorizontal size={20} color={C.ink} />}
@@ -103,7 +103,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile drawer */}
       {menuOpen && (
         <div className="md:hidden fixed inset-0 z-30 pt-14 overflow-y-auto"
-          style={{ background: "rgba(10,10,15,0.97)" }}
+          style={{ background: "rgba(255,255,255,0.98)" }}
           onClick={() => setMenuOpen(false)}>
           <div className="py-4">
             {NAV.map((item) => (

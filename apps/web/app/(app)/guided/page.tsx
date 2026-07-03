@@ -215,12 +215,12 @@ function GuidedInner() {
           </button>
           <button onClick={() => addReps(1)} aria-label="Plus one rep"
             className="w-20 h-20 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
-            style={{ background: `linear-gradient(135deg, ${C.blue}, ${C.cyan})`, color: "#fff", boxShadow: `0 0 30px ${C.blue}50` }}>
+            style={{ background: C.blue, color: "#fff", boxShadow: "0 10px 24px rgba(37,99,235,0.3)" }}>
             <Plus size={32} />
           </button>
           <button onClick={undo} aria-label="Undo"
             className="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
-            style={{ background: "rgba(255,255,255,0.06)", color: C.mute }}>
+            style={{ background: "#F1F4F6", color: C.mute }}>
             <RotateCcw size={16} />
           </button>
         </div>

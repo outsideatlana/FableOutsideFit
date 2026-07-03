@@ -145,7 +145,7 @@ export default function SetupPage() {
                   setPrimaryGoal(resolvePrimaryGoal(next.goals, primaryGoal) ?? "");
                 }} className="px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
                   style={{
-                    background: active ? C.purple + "25" : "rgba(255,255,255,0.05)",
+                    background: active ? C.purple + "14" : "#F1F4F6",
                     color: active ? C.purple : C.mute,
                     border: `1px solid ${active ? C.purple + "55" : C.border}`,
                   }}>

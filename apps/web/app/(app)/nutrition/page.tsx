@@ -110,7 +110,7 @@ export default function NutritionPage() {
           <BarChart data={week} barSize={24}>
             <XAxis dataKey="day" tick={{ fill: C.mute, fontSize: 11 }} axisLine={false} tickLine={false} />
             <Tooltip contentStyle={{ background: C.card2, border: `1px solid ${C.border}`, borderRadius: 8, color: C.ink }}
-              cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+              cursor={{ fill: "rgba(16,24,40,0.04)" }} />
             <RBar dataKey="cal" fill={C.orange} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

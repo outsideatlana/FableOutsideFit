@@ -1,32 +1,34 @@
 "use client";
 
-// FitCommand UI primitives — visual language ported from the Figma Make design.
+// FitCommand UI primitives — clean, bright health-app visual language from the Claude design project.
 
 import type { CSSProperties, ElementType, ReactNode } from "react";
 
 export const C = {
-  blue: "#3b82f6",
-  cyan: "#22d3ee",
-  green: "#22c55e",
-  purple: "#a855f7",
-  orange: "#f97316",
-  amber: "#f59e0b",
-  red: "#ef4444",
-  card: "#13131a",
-  card2: "#1a1a24",
-  border: "rgba(255,255,255,0.07)",
-  ink: "#f0f0f5",
-  ink2: "#c0c0d0",
-  mute: "#6b6b80",
+  blue: "#2563EB",
+  cyan: "#14B8A6",
+  green: "#22C55E",
+  purple: "#8B5CF6",
+  orange: "#F97316",
+  amber: "#F59E0B",
+  red: "#EF4444",
+  card: "#FFFFFF",
+  card2: "#F1F4F6",
+  border: "#E4E7EB",
+  ink: "#111827",
+  ink2: "#4B5563",
+  mute: "#6B7280",
 } as const;
+
+export const cardShadow = "0 1px 3px rgba(16,24,40,0.05)";
 
 export function Card({ children, className = "", style }: {
   children: ReactNode; className?: string; style?: CSSProperties;
 }) {
   return (
     <div
-      className={`rounded-xl border p-4 ${className}`}
-      style={{ background: C.card, borderColor: C.border, ...style }}
+      className={`rounded-2xl border p-4 ${className}`}
+      style={{ background: C.card, borderColor: C.border, boxShadow: cardShadow, ...style }}
     >
       {children}
     </div>
@@ -40,11 +42,11 @@ export function MetricCard({ label, value, unit, sub, color = C.blue, icon: Icon
   return (
     <Card className="flex flex-col gap-1">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-widest" style={{ color: C.mute }}>{label}</span>
+        <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: C.mute }}>{label}</span>
         {Icon && <Icon size={14} style={{ color }} />}
       </div>
       <div className="flex items-end gap-1 mt-1">
-        <span className="text-3xl font-bold leading-none" style={{ color }}>{value}</span>
+        <span className="text-3xl font-extrabold leading-none" style={{ color }}>{value}</span>
         {unit && <span className="text-sm mb-0.5" style={{ color: C.mute }}>{unit}</span>}
       </div>
       {sub && <span className="text-xs" style={{ color: C.mute }}>{sub}</span>}
@@ -61,7 +63,7 @@ export function ProgressRing({ pct, color = C.blue, size = 72, stroke = 6, child
   return (
     <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F1F4F6" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke}
           strokeDasharray={circ} strokeDashoffset={circ - (clamped / 100) * circ} strokeLinecap="round" />
       </svg>
@@ -72,7 +74,7 @@ export function ProgressRing({ pct, color = C.blue, size = 72, stroke = 6, child
 
 export function Bar({ pct, color = C.blue, h = 6 }: { pct: number; color?: string; h?: number }) {
   return (
-    <div className="rounded-full w-full" style={{ background: "rgba(255,255,255,0.08)", height: h }}>
+    <div className="rounded-full w-full" style={{ background: "#F1F4F6", height: h }}>
       <div className="rounded-full transition-all" style={{ width: `${Math.max(0, Math.min(100, pct || 0))}%`, background: color, height: h }} />
     </div>
   );
@@ -86,7 +88,7 @@ export function MacroBar({ label, val, max, color, unit = "g" }: {
       <div className="flex justify-between text-xs">
         <span style={{ color: C.mute }}>{label}</span>
         <span style={{ color: C.ink2 }}>
-          {Math.round(val)}{unit} <span style={{ color: C.mute }}>/ {Math.round(max)}{unit}</span>
+          {Math.round(val)}{unit} <span style={{ color: "#9CA3AF" }}>/ {Math.round(max)}{unit}</span>
         </span>
       </div>
       <Bar pct={max > 0 ? (val / max) * 100 : 0} color={color} />
@@ -101,9 +103,9 @@ export function Chip({ label, color = C.blue, onClick, active }: {
   return (
     <span
       onClick={onClick}
-      className={`px-2 py-0.5 rounded-full text-xs font-medium ${onClick ? "cursor-pointer" : ""}`}
+      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${onClick ? "cursor-pointer" : ""}`}
       style={{
-        background: activeStyle ? color + "22" : "rgba(255,255,255,0.05)",
+        background: activeStyle ? color + "14" : "#F1F4F6",
         color: activeStyle ? color : C.mute,
       }}
     >
@@ -117,13 +119,13 @@ export function Btn({ children, variant = "primary", onClick, className = "", sm
   onClick?: () => void; className?: string; small?: boolean; disabled?: boolean;
   type?: "button" | "submit";
 }) {
-  const base = `${small ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"} rounded-lg font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed`;
+  const base = `${small ? "px-3 py-1.5 text-xs" : "px-4 py-2.5 text-sm"} rounded-xl font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed`;
   const styles: Record<string, CSSProperties> = {
-    primary: { background: C.blue, color: "#fff" },
-    gradient: { background: `linear-gradient(135deg, ${C.blue}, ${C.cyan})`, color: "#fff" },
+    primary: { background: C.blue, color: "#fff", boxShadow: "0 4px 12px rgba(37,99,235,0.2)" },
+    gradient: { background: `linear-gradient(135deg, ${C.blue}, ${C.cyan})`, color: "#fff", boxShadow: "0 4px 12px rgba(37,99,235,0.2)" },
     ghost: { background: "transparent", color: C.ink2 },
-    outline: { background: "transparent", color: C.blue, border: `1px solid ${C.blue}44` },
-    danger: { background: C.red + "22", color: C.red, border: `1px solid ${C.red}44` },
+    outline: { background: "#fff", color: C.ink, border: `1px solid ${C.border}` },
+    danger: { background: "#FEF2F2", color: C.red, border: "1px solid #FECACA" },
   };
   return (
     <button type={type} className={`${base} ${className}`} style={styles[variant]} onClick={onClick} disabled={disabled}>
@@ -137,12 +139,12 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement> & { lab
   return (
     <div className="flex flex-col gap-1 w-full">
       {label && (
-        <label className="text-xs uppercase tracking-widest" style={{ color: C.mute }}>{label}</label>
+        <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: C.mute }}>{label}</label>
       )}
       <input
         {...rest}
-        className={`w-full px-3 py-2 rounded-lg text-sm outline-none focus:ring-1 ${className}`}
-        style={{ background: C.card2, border: `1px solid ${C.border}`, color: C.ink, ...(rest.style ?? {}) }}
+        className={`w-full px-3.5 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-200 ${className}`}
+        style={{ background: "#F7F8FA", border: `1px solid ${C.border}`, color: C.ink, ...(rest.style ?? {}) }}
       />
     </div>
   );
@@ -153,12 +155,12 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { 
   return (
     <div className="flex flex-col gap-1 w-full">
       {label && (
-        <label className="text-xs uppercase tracking-widest" style={{ color: C.mute }}>{label}</label>
+        <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: C.mute }}>{label}</label>
       )}
       <select
         {...rest}
-        className={`w-full px-3 py-2 rounded-lg text-sm outline-none ${className}`}
-        style={{ background: C.card2, border: `1px solid ${C.border}`, color: C.ink }}
+        className={`w-full px-3.5 py-2.5 rounded-xl text-sm outline-none ${className}`}
+        style={{ background: "#F7F8FA", border: `1px solid ${C.border}`, color: C.ink }}
       >
         {children}
       </select>
@@ -176,11 +178,11 @@ export function PillGroup<T extends string>({ options, value, onChange, color = 
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+          className="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer"
           style={{
-            background: value === o.value ? color + "25" : "rgba(255,255,255,0.05)",
+            background: value === o.value ? color + "14" : "#F1F4F6",
             color: value === o.value ? color : C.mute,
-            border: `1px solid ${value === o.value ? color + "50" : C.border}`,
+            border: `1px solid ${value === o.value ? color + "40" : C.border}`,
           }}
         >
           {o.label}
@@ -200,7 +202,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-2xl font-black" style={{ color: C.ink }}>{children}</h1>;
+  return <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: C.ink }}>{children}</h1>;
 }
 
 export function Spinner({ label }: { label?: string }) {
@@ -224,10 +226,10 @@ export function EmptyState({ title, sub, action }: { title: string; sub?: string
 }
 
 export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" | "error" }) {
-  const color = tone === "error" ? C.red : tone === "warn" ? C.amber : C.cyan;
+  const color = tone === "error" ? C.red : tone === "warn" ? C.amber : C.blue;
   return (
-    <div className="rounded-xl px-4 py-3 text-sm"
-      style={{ background: color + "10", border: `1px solid ${color}30`, color: C.ink2 }}>
+    <div className="rounded-2xl px-4 py-3 text-sm"
+      style={{ background: color + "0D", border: `1px solid ${color}30`, color: C.ink2 }}>
       {children}
     </div>
   );

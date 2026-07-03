@@ -27,8 +27,8 @@ struct FoodView: View {
 struct NutritionView: View {
   var body: some View {
     List {
-      MetricTile(title: "Calories", value: "0", unit: "today")
-      MetricTile(title: "Macros", value: "0/0/0", unit: "protein/carbs/fat")
+      MetricTile(title: "Calories", value: "0", unit: "today", color: FCTheme.orange)
+      MetricTile(title: "Macros", value: "0/0/0", unit: "protein/carbs/fat", color: FCTheme.accent)
       Text("Nutrition estimates are approximate and are not medical advice.")
         .font(.footnote)
         .foregroundStyle(.secondary)

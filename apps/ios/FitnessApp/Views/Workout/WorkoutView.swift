@@ -32,23 +32,96 @@ struct GuidedWorkoutView: View {
   @State private var restSeconds = 60
 
   var body: some View {
-    VStack(spacing: 24) {
-      Text("Manual Rep Counter").font(.title.bold())
-      Text("\(reps)").font(.system(size: 96, weight: .black, design: .rounded))
-      HStack {
-        Button("-1") { reps = max(0, reps - 1) }
-        Button("+1") { reps += 1 }
-        Button("+5") { reps += 5 }
-        Button("+10") { reps += 10 }
+    ScrollView {
+      VStack(spacing: 18) {
+        // Rep counter card
+        VStack(spacing: 14) {
+          Text("REPS")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(FCTheme.mute)
+            .kerning(1)
+          Text("\(reps)")
+            .font(.system(size: 96, weight: .heavy, design: .rounded))
+            .foregroundStyle(FCTheme.accent)
+            .monospacedDigit()
+            .contentShape(Rectangle())
+            .onTapGesture { reps += 1 }
+
+          HStack(spacing: 18) {
+            Button { reps = max(0, reps - 1) } label: {
+              Image(systemName: "minus")
+                .font(.title3.weight(.bold))
+                .frame(width: 52, height: 52)
+                .background(Color(hex: 0xFEF2F2))
+                .foregroundStyle(FCTheme.red)
+                .clipShape(Circle())
+            }
+            Button { reps += 1 } label: {
+              Image(systemName: "plus")
+                .font(.system(size: 30, weight: .heavy))
+                .frame(width: 84, height: 84)
+                .background(FCTheme.accent)
+                .foregroundStyle(.white)
+                .clipShape(Circle())
+                .shadow(color: FCTheme.accent.opacity(0.3), radius: 12, y: 8)
+            }
+            Button { reps = 0 } label: {
+              Image(systemName: "arrow.counterclockwise")
+                .font(.body.weight(.semibold))
+                .frame(width: 52, height: 52)
+                .background(FCTheme.surface2)
+                .foregroundStyle(FCTheme.mute)
+                .clipShape(Circle())
+            }
+          }
+
+          HStack(spacing: 10) {
+            ForEach([5, 10], id: \.self) { amount in
+              Button("+\(amount)") { reps += amount }
+                .font(.subheadline.weight(.bold))
+                .padding(.horizontal, 20)
+                .padding(.vertical, 9)
+                .background(Color(hex: 0xEFF6FF))
+                .foregroundStyle(FCTheme.accent)
+                .clipShape(Capsule())
+            }
+          }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
+        .fcCard()
+
+        // Set + rest controls
+        VStack(spacing: 6) {
+          Stepper("Set \(set)", value: $set, in: 1...20)
+            .font(.subheadline.weight(.semibold))
+          Divider()
+          Stepper("Rest \(restSeconds)s", value: $restSeconds, in: 15...300, step: 15)
+            .font(.subheadline.weight(.semibold))
+        }
+        .fcCard()
+
+        Button {
+          set = min(20, set + 1)
+          reps = 0
+        } label: {
+          Text("Complete Set")
+            .font(.subheadline.weight(.bold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(FCTheme.accent)
+            .foregroundStyle(.white)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+
+        Text("Stop if you feel sharp pain, dizziness, chest pain, or severe discomfort.")
+          .font(.footnote)
+          .foregroundStyle(FCTheme.mute)
+          .multilineTextAlignment(.center)
       }
-      .buttonStyle(.borderedProminent)
-      Stepper("Set \(set)", value: $set, in: 1...20)
-      Stepper("Rest \(restSeconds)s", value: $restSeconds, in: 15...300, step: 15)
-      Text("Stop if you feel sharp pain, dizziness, chest pain, or severe discomfort.")
-        .font(.footnote)
-        .foregroundStyle(.secondary)
+      .padding(16)
     }
-    .padding()
-    .navigationTitle("Guided")
+    .background(FCTheme.background)
+    .navigationTitle("Rep Counter")
   }
 }

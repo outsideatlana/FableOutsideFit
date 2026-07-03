@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0a0a0f;
-  --color-bg2: #0d0d14;
-  --color-card: #13131a;
-  --color-card2: #1a1a24;
-  --color-line: rgba(255, 255, 255, 0.07);
-  --color-ink: #f0f0f5;
-  --color-ink2: #c0c0d0;
-  --color-mute: #6b6b80;
-  --color-blue: #3b82f6;
-  --color-cyan: #22d3ee;
+  --color-bg: #f7f8fa;
+  --color-bg2: #f1f4f6;
+  --color-card: #ffffff;
+  --color-card2: #f1f4f6;
+  --color-line: #e4e7eb;
+  --color-ink: #111827;
+  --color-ink2: #4b5563;
+  --color-mute: #6b7280;
+  --color-blue: #2563eb;
+  --color-cyan: #14b8a6;
   --color-green: #22c55e;
-  --color-purple: #a855f7;
+  --color-purple: #8b5cf6;
   --color-orange: #f97316;
   --color-amber: #f59e0b;
   --color-red: #ef4444;
-  --radius-card: 0.75rem;
+  --radius-card: 1.25rem;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
@@ -24,7 +24,7 @@ html {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -32,13 +32,13 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-blue) 40%, transparent);
+  background: color-mix(in srgb, var(--color-blue) 25%, transparent);
 }
 
-/* thin dark scrollbars */
+/* thin light scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a3a transparent;
+  scrollbar-color: #d1d5db transparent;
 }
 
 input[type="range"] {

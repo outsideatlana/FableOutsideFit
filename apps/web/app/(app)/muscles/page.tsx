@@ -70,12 +70,12 @@ export default function MusclesPage() {
             {heatmapUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={heatmapUrl} alt="Weekly muscle heatmap" className="max-h-96 rounded-lg"
-                style={{ filter: "drop-shadow(0 0 20px #3b82f630)" }}
+                style={{ filter: "drop-shadow(0 2px 8px rgba(16,24,40,0.06))" }}
                 onError={(e) => {
                   const img = e.target as HTMLImageElement;
                   img.replaceWith(Object.assign(document.createElement("div"), {
                     textContent: "Heatmap unavailable — add your RapidAPI key to enable muscle visuals.",
-                    style: "color:#6b6b80;font-size:12px;padding:24px;text-align:center",
+                    style: "color:#6b7280;font-size:12px;padding:24px;text-align:center",
                   }));
                 }} />
             ) : null}
